@@ -11,7 +11,7 @@ fn main() -> eframe::Result {
         viewport: egui::ViewportBuilder::default()
             .with_title(NAME)
             .with_app_id(SETTINGS_ID)
-            .with_icon(icons::app_icon())
+            .with_icon(icons::app_icon(64))
             .with_inner_size([1200.0, 800.0])
             // Below this the header has no room for its buttons.
             .with_min_inner_size([720.0, 480.0]),

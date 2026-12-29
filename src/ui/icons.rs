@@ -140,9 +140,9 @@ pub fn paint(painter: &Painter, icon: Icon, rect: Rect, color: Color32) {
     }
 }
 
-/// The map on a dark ground, for the title bar and the taskbar.
-pub fn app_icon() -> IconData {
-    const SIZE: usize = 64;
+/// The map on a dark ground, for the title bar and the taskbar. `examples/make_icon.rs` turns it
+/// into the icon of the `.exe`.
+pub fn app_icon(size: usize) -> IconData {
     let (ground, line) = (theme::PANEL, theme::ACCENT);
     let lines: Vec<Vec<(f32, f32)>> = parts(Icon::Map)
         .iter()
@@ -154,20 +154,21 @@ pub fn app_icon() -> IconData {
         .map(|points| points.iter().map(|(x, y)| (f32::from(*x), f32::from(*y))).collect())
         .collect();
     // Grid units per pixel, and where the picture begins: the map keeps a margin on every side.
-    let (unit, first) = (216.0 / SIZE as f32, -8.0);
-    let mut rgba = Vec::with_capacity(SIZE * SIZE * 4);
-    for i in 0..SIZE * SIZE {
-        let p = pos2((i % SIZE) as f32 + 0.5, (i / SIZE) as f32 + 0.5);
+    let (unit, first) = (216.0 / size as f32, -8.0);
+    let mut rgba = Vec::with_capacity(size * size * 4);
+    let round = size as f32 * 0.22;
+    for i in 0..size * size {
+        let p = pos2((i % size) as f32 + 0.5, (i / size) as f32 + 0.5);
         let at = pos2(first + p.x * unit, first + p.y * unit);
         let far = lines.iter().flat_map(|l| l.windows(2)).map(|w| distance(at, w[0], w[1]));
         // One pixel of blur at the edge, or the lines would look like stairs.
         let ink = (9.0 / unit - far.fold(f32::MAX, f32::min) / unit + 0.5).clamp(0.0, 1.0);
-        let corner = Rect::from_min_size(Pos2::ZERO, Vec2::splat(SIZE as f32)).shrink(14.0);
-        let solid = (14.5 - corner.distance_to_pos(p)).clamp(0.0, 1.0);
+        let corner = Rect::from_min_size(Pos2::ZERO, Vec2::splat(size as f32)).shrink(round);
+        let solid = (round + 0.5 - corner.distance_to_pos(p)).clamp(0.0, 1.0);
         let color = ground.lerp_to_gamma(line, ink);
         rgba.extend([color.r(), color.g(), color.b(), (solid * 255.0) as u8]);
     }
-    IconData { rgba, width: SIZE as u32, height: SIZE as u32 }
+    IconData { rgba, width: size as u32, height: size as u32 }
 }
 
 fn distance(p: Pos2, a: (f32, f32), b: (f32, f32)) -> f32 {

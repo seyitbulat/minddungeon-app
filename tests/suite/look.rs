@@ -353,11 +353,12 @@ mod dialogs {
 
 mod icon {
     use super::*;
+    use dungeon::core::picture::decode;
     use dungeon::ui::icons::app_icon;
 
     #[test]
     fn program_has_its_own() {
-        let icon = app_icon();
+        let icon = app_icon(64);
         assert_eq!((icon.width, icon.height, icon.rgba.len()), (64, 64, 64 * 64 * 4));
         let at = |x: usize, y: usize| {
             let i = (y * 64 + x) * 4;
@@ -369,5 +370,24 @@ mod icon {
         let lit = icon.rgba.chunks(4).filter(|c| c[..3] == [r, g, b]).count();
         // Lines, not a filled square.
         assert!((200..1600).contains(&lit), "{lit}");
+    }
+
+    /// If this fails, the drawing has changed: `cargo run --example make_icon`.
+    #[test]
+    fn exe_has_the_same_one() {
+        let ico = include_bytes!("../../assets/icon.ico");
+        let number = |at: usize| u32::from_le_bytes([0, 1, 2, 3].map(|k| ico[at + k])) as usize;
+        let sizes: Vec<usize> = (0..usize::from(ico[4]))
+            .map(|i| {
+                let entry = 6 + i * 16;
+                let (length, start) = (number(entry + 8), number(entry + 12));
+                let picture = decode(&ico[start..start + length], 2048).unwrap();
+                assert_eq!(picture.rgba, app_icon(picture.width).rgba);
+                // A byte cannot hold 256, which is written as 0.
+                assert_eq!(usize::from(ico[entry]), picture.width % 256);
+                picture.width
+            })
+            .collect();
+        assert_eq!(sizes, [16, 20, 24, 32, 40, 48, 64, 256]);
     }
 }

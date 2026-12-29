@@ -22,13 +22,17 @@ It has no account, no sync, no plugins, no AI and no telemetry.
 
 ## Install
 
-There is no ready download yet. You need [Rust](https://rustup.rs) 1.91 or newer.
+1. Download the `.zip` from the [latest release](https://github.com/seyitbulat/minddungeon-app/releases/latest) and unpack it to a folder of your choice.
+2. Start `minddungeon.exe` and choose the folder for your notes. `F1` shows all shortcuts.
+
+The program is not signed yet, so Windows may say that it protected your PC. *More info* and then *Run anyway* starts it. If you would rather not, build it yourself with [Rust](https://rustup.rs) 1.91 or newer:
 
 ```powershell
 cargo build --release
 ```
 
-Copy `target/release/minddungeon.exe` to a folder of your choice and start it. On the first start, choose the folder for your notes. `F1` shows all shortcuts.
+The program is then in `target/release/minddungeon.exe`. To remove Mind Dungeon, delete its folder and `%APPDATA%\Dungeon`. Your notes stay where they are.
+
 
 - **Language:** English and Turkish, under Settings.
 - **Pen:** switch on Windows Ink in the driver of your tablet, otherwise there is no pressure.
@@ -53,6 +57,8 @@ cargo run                  # start it
 cargo test --test suite links                    # the tests of one topic
 cargo run --release --example bench              # measure speed
 cargo run --release --example pen_trial          # see what your pen sends
+cargo run --example make_icon                    # after a change of the icon
+./scripts/release.ps1      # make the package for download
 ```
 
 `src/core` holds the logic and knows nothing about the interface. `src/ui` draws it. The tests in `tests/suite` drive the whole program without opening a window.
