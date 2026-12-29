@@ -1,0 +1,39 @@
+[package]
+name = "dungeon"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.91"
+description = "Markdown notes and hand-drawn maps in one folder"
+license = "MIT"
+
+# The program is called Mind Dungeon. The library keeps its short name.
+[[bin]]
+name = "minddungeon"
+path = "src/main.rs"
+
+[dependencies]
+# Both came with eframe already. They read pictures and the clipboard.
+arboard = { version = "3.6", default-features = false, features = ["image-data"] }
+image = { version = "0.25", default-features = false, features = ["bmp", "jpeg", "png"] }
+# Without accesskit it does not compile together with the tests.
+eframe = { version = "0.33", default-features = false, features = ["accesskit", "default_fonts", "glow", "persistence"] }
+egui_commonmark = { version = "0.22", default-features = false, features = ["pulldown_cmark"] }
+emath = { version = "0.33", features = ["serde"] }
+pulldown-cmark = { version = "0.13", default-features = false }
+rfd = "0.15"
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+trash = "5"
+
+[dev-dependencies]
+egui_kittest = "0.33"
+tempfile = "3"
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 1
+
+[profile.release]
+lto = "thin"

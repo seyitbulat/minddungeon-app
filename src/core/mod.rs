@@ -1,0 +1,16 @@
+pub mod camera;
+pub mod canvas;
+pub mod doc;
+pub mod history;
+pub mod index;
+pub mod lang;
+pub mod links;
+pub mod maps;
+pub mod markdown;
+pub mod mesh;
+pub mod pen;
+pub mod picture;
+pub mod rename;
+pub mod search;
+pub mod tags;
+pub mod vault;
